@@ -1,0 +1,4 @@
+min_compute:
+  cpu_cores: 2
+  ram_gb: 8
+  gpu_vram_gb: 0

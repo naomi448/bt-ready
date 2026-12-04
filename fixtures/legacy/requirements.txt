@@ -1,0 +1,3 @@
+bittensor==10.3.0
+bittensor-cli==9.0.0
+numpy

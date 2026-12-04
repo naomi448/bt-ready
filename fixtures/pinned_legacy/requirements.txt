@@ -1,0 +1,1 @@
+bittensor==10.3.0  # Deliberately pinned: this subnet stays on the legacy v10 SDK until its upstream template migrates. Do not upgrade.
