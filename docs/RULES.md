@@ -104,3 +104,18 @@ state them plainly enough to scan for honestly:
 5. **Removed chain features called via raw extrinsics** (liquidity,
    senate, derivs). Only their CLI spellings are scanned (BT010);
    raw-call detection is not reliable statically. Excluded beyond BT010.
+
+## Known limitations (from real-repo case studies, 2026-12-17)
+
+See [CASE-STUDIES.md](CASE-STUDIES.md). Two honest caveats:
+
+1. **Counts are occurrences.** A removed API used on 900 lines produces
+   900 findings (bitmind-subnet: BT003 `bt.logging` ×924). Every line is
+   listed with its fix, but read counts as "lines to touch".
+2. **BT005/BT006 match method names**, so a non-SDK object with a
+   same-named method can be flagged. Two receiver classes are exempt:
+   direct `self.` calls (the repo's own methods) and raw
+   substrate-interface access (`substrate.…`, `subtensor.substrate.…`),
+   which bypasses the SDK client — the latter exemption was added after
+   the prompting (SN1) scan flagged `substrate.get_block_hash(...)` and
+   `subtensor.substrate.compose_call(...)`.

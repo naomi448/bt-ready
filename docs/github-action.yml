@@ -1,0 +1,24 @@
+# Copy this file to .github/workflows/bt-ready.yml in your subnet repo.
+# It fails the job when bt-ready finds blocker (v11-breaking) patterns;
+# warnings (READY-WITH-FIXES / LEGACY-PINNED) pass. The HTML report is
+# kept as a build artefact either way.
+name: bt-ready
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  bt-ready:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: naomi448/bt-ready@main
+        with:
+          path: .
+          html-report: bt-ready-report.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bt-ready-report
+          path: bt-ready-report.html

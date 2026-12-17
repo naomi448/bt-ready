@@ -1,0 +1,47 @@
+name: "bt-ready"
+description: >-
+  Scan a Bittensor subnet repository for SDK v11 readiness. Fails the job
+  when blocker findings exist (bt-ready exit code 1); warnings do not fail.
+author: "listy"
+branding:
+  icon: "check-circle"
+  color: "green"
+
+inputs:
+  path:
+    description: "Path to the repository to scan"
+    required: false
+    default: "."
+  format:
+    description: "Report format printed to the job log: text, json, or html"
+    required: false
+    default: "text"
+  html-report:
+    description: >-
+      If set, also write the self-contained HTML report to this path
+      (upload it with actions/upload-artifact to keep it)
+    required: false
+    default: ""
+  python-version:
+    description: "Python version used to run bt-ready"
+    required: false
+    default: "3.12"
+
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install bt-ready
+      shell: bash
+      # bt-ready is pure standard library: this installs no dependencies.
+      run: pip install "${{ github.action_path }}"
+    - name: Scan with bt-ready
+      shell: bash
+      run: |
+        args=(scan "${{ inputs.path }}" --format "${{ inputs.format }}")
+        if [ -n "${{ inputs.html-report }}" ]; then
+          args+=(--html-out "${{ inputs.html-report }}")
+        fi
+        bt-ready "${args[@]}"

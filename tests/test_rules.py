@@ -182,3 +182,17 @@ def test_bt012_positive(make_repo):
 def test_bt012_negative(make_repo):
     findings = scan_py(make_repo, "import bittensor as bt\ns = bt.Subtensor()\n")
     assert "BT012" not in rule_ids(findings)
+
+
+def test_bt005_bt006_skip_raw_substrate_receiver(make_repo):
+    # Regression from the prompting (SN1) case study: raw substrate-interface
+    # calls share names with removed v10 SDK methods but are not that API.
+    findings = scan_py(make_repo, (
+        "h = substrate.get_block_hash(10)\n"
+        "c = subtensor.substrate.compose_call(call_module='Balances')\n"
+        "b = subtensor.get_balance('addr')\n"
+    ))
+    bt005 = [f for f in findings if f.rule_id == "BT005"]
+    bt006 = [f for f in findings if f.rule_id == "BT006"]
+    assert bt006 == []
+    assert len(bt005) == 1 and bt005[0].line == 3

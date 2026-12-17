@@ -39,16 +39,53 @@ Findings are ordered by severity (blocker / warning / info), and the scan ends i
 **Exit code: 1 if any blocker finding exists, otherwise 0** — so CI fails
 on blockers only; READY, READY-WITH-FIXES and LEGACY-PINNED all exit 0.
 The full rule catalogue and verdict logic live in
-[docs/RULES.md](docs/RULES.md). A ready-made GitHub Action template is
-planned as part of the prototype.
+[docs/RULES.md](docs/RULES.md). Real-repository results — the archived
+official template, Subnet 1 (prompting) and Subnet 34 (bitmind) — are in
+[docs/CASE-STUDIES.md](docs/CASE-STUDIES.md).
 
-## Usage (sketch)
+## Usage
 
 ```bash
-bt-ready scan ./some-subnet-repo              # human report in the terminal
+bt-ready scan ./some-subnet-repo                 # human report in the terminal
 bt-ready scan ./some-subnet-repo --format json   # machine report for CI / AI agents
-# (an HTML report is planned for the prototype milestone)
+bt-ready scan ./some-subnet-repo --format html > report.html   # self-contained HTML
+bt-ready scan ./some-subnet-repo --html-out report.html         # terminal + HTML file
 ```
+
+The HTML report is a single self-contained file (inline CSS, no
+JavaScript, no external assets) with the verdict, summary counts and
+findings grouped by severity — safe to attach to an issue or keep as a
+CI artefact.
+
+## Use it in CI (GitHub Action)
+
+bt-ready ships a composite GitHub Action. Add this to
+`.github/workflows/bt-ready.yml` in your subnet repo (ready-to-copy
+version: [docs/github-action.yml](docs/github-action.yml)):
+
+```yaml
+name: bt-ready
+on: [push, pull_request]
+jobs:
+  bt-ready:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: naomi448/bt-ready@main
+        with:
+          path: .
+          html-report: bt-ready-report.html
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bt-ready-report
+          path: bt-ready-report.html
+```
+
+The job fails when blocker findings exist (exit code 1); warnings pass.
+Inputs: `path` (default `.`), `format` (`text`/`json`/`html`, default
+`text`), `html-report` (optional HTML file path), `python-version`
+(default `3.12`).
 
 Install for development (pure standard library — no runtime
 dependencies, Python ≥ 3.10):
@@ -85,7 +122,7 @@ Design principles: the engine is pure and deterministic (same input, same output
 |---|---|
 | By Dec 14, 2026 | **Checkpoint #1** — project proposal ([PROPOSAL.md](PROPOSAL.md)) |
 | Dec 15–28, 2026 | Core scanner: discovery, parsers, rule engine; first ~10 migration rules verified against official docs; fixture corpus v1; terminal + JSON renderers; per-rule tests |
-| By Jan 5, 2027 | **Checkpoint #2** — working prototype: dependency audit + readiness checker, HTML renderer, GitHub Action template, README + quickstart, first real-repo case study |
+| By Jan 5, 2027 | **Checkpoint #2** — working prototype: dependency audit + readiness checker, HTML renderer, GitHub Action template, README + quickstart, real-repo case studies (**done early, Dec 17, 2026 — v0.2.0**) |
 | Jan 6–11, 2027 | Hardening: extra rules from case-study findings, clean-install adoption test, full documentation, written pitch |
 | By Jan 12, 2027 | **Final submission** — demo video + complete submission package |
 

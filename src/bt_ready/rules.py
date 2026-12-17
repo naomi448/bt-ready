@@ -387,10 +387,17 @@ def _check_python_file(f: RepoFile, text: str) -> list[Finding]:
             # A method defined/called directly on `self` (e.g. a validator's
             # own set_weights) is the repo's own code, not the SDK client.
             direct_self = isinstance(func.value, ast.Name) and func.value.id == "self"
-            if attr in LEGACY_READ_METHODS and not direct_self:
+            # Raw substrate-interface access (substrate.get_block_hash(...),
+            # subtensor.substrate.compose_call(...)) bypasses the SDK client
+            # entirely; its method names collide with legacy SDK names but
+            # are not the removed v10 API. Found via the prompting (SN1)
+            # case study, Dec 2026.
+            receiver = dotted_name(func.value) or ""
+            raw_substrate = receiver.split(".")[-1] == "substrate"
+            if attr in LEGACY_READ_METHODS and not direct_self and not raw_substrate:
                 out.append(_finding(RULES["BT005"], f, call.lineno,
                                     f"call to legacy read method '{attr}(...)'"))
-            if attr in LEGACY_TX_METHODS and not direct_self:
+            if attr in LEGACY_TX_METHODS and not direct_self and not raw_substrate:
                 out.append(_finding(RULES["BT006"], f, call.lineno,
                                     f"call to legacy transaction method '{attr}(...)'"))
             if root in mg_vars and attr in METAGRAPH_METHODS:
